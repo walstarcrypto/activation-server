@@ -1,0 +1,15 @@
+{
+  "name": "snsystem-activation-server",
+  "version": "1.0.0",
+  "description": "Online activation server for SNSYSTEM PRO",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors":    "^2.8.5"
+  }
+}

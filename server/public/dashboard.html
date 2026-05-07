@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNSYSTEM PRO — Activation Dashboard</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0a0f1e;--bg2:#111827;--bg3:#1f2937;--blue:#2563eb;--cyan:#06b6d4;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--text:#f1f5f9;--text2:#94a3b8;--border:#374151}
+  body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:32px 16px}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap}
+  .logo{font-size:22px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(135deg,#3b82f6,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .logo-sub{font-size:11px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+  .stats{display:flex;gap:10px}
+  .stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--text2)}
+  .stat b{color:var(--text);font-size:16px;display:block;margin-top:2px}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+  h2{font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text);display:flex;align-items:center;gap:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input{flex:1;min-width:220px;padding:12px 14px;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;font-family:inherit;direction:ltr;text-align:right}
+  input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  button{padding:12px 18px;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;transition:opacity .15s}
+  button:hover:not(:disabled){opacity:.85}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .btn-primary{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+  .btn-act{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+  .btn-deact{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+  .btn-refresh{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+  .msg{margin-top:10px;font-size:12px;min-height:18px}
+  .msg.ok{color:var(--green)} .msg.err{color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:right;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);border-bottom:1px solid var(--border);background:var(--bg3)}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--border)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(37,99,235,.05)}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
+  .pill.on{background:rgba(16,185,129,.15);color:var(--green)}
+  .pill.off{background:rgba(239,68,68,.15);color:var(--red)}
+  .phone{font-family:'Courier New',monospace;font-weight:600;direction:ltr;display:inline-block}
+  .empty{padding:40px;text-align:center;color:var(--text2);font-size:13px}
+  .actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .actions button{padding:6px 12px;font-size:11px}
+  @media (max-width:600px){
+    body{padding:16px 8px}
+    .stats{width:100%}
+    thead{display:none}
+    tbody td{display:block;padding:8px 12px;border:none}
+    tbody tr{display:block;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;padding:8px}
+    .actions{justify-content:flex-start}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">SNSYSTEM PRO</div>
+      <div class="logo-sub">Activation Dashboard</div>
+    </div>
+    <div class="stats">
+      <div class="stat">المجموع<b id="s-total">0</b></div>
+      <div class="stat">مفعّل<b id="s-active" style="color:var(--green)">0</b></div>
+      <div class="stat">معطّل<b id="s-inactive" style="color:var(--red)">0</b></div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>➕ إضافة مستخدم جديد (تفعيل)</h2>
+    <div class="row">
+      <input id="phone" type="tel" placeholder="رقم الهاتف — مثال: 0612345678" onkeydown="if(event.key==='Enter')addUser()">
+      <button class="btn-primary" id="btn-add" onclick="addUser()">إضافة وتفعيل</button>
+      <button class="btn-refresh" onclick="load()">⟲ تحديث</button>
+    </div>
+    <div class="msg" id="add-msg"></div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <h2 style="padding:18px 22px 6px">👥 قائمة المستخدمين</h2>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const API = location.origin;
+
+function fmt(d){ try { return new Date(d).toLocaleString('ar-MA'); } catch { return ''; } }
+
+async function load(){
+  try {
+    const r = await fetch(API + '/users');
+    const users = await r.json();
+    render(users);
+  } catch(e){
+    document.getElementById('list').innerHTML =
+      '<div class="empty">⚠️ تعذّر الاتصال بالخادم</div>';
+  }
+}
+
+function render(users){
+  document.getElementById('s-total').textContent = users.length;
+  document.getElementById('s-active').textContent = users.filter(u=>u.active).length;
+  document.getElementById('s-inactive').textContent = users.filter(u=>!u.active).length;
+
+  const list = document.getElementById('list');
+  if (!users.length){
+    list.innerHTML = '<div class="empty">لا يوجد مستخدمون بعد — أضف رقم هاتف لتبدأ</div>';
+    return;
+  }
+  let html = '<table><thead><tr><th>الهاتف</th><th>الحالة</th><th>أُضيف</th><th>آخر تحديث</th><th>إجراءات</th></tr></thead><tbody>';
+  users.forEach(u => {
+    html += `<tr>
+      <td><span class="phone">${u.phone}</span></td>
+      <td>${u.active
+        ? '<span class="pill on">● مفعّل</span>'
+        : '<span class="pill off">● معطّل</span>'}</td>
+      <td>${fmt(u.createdAt)}</td>
+      <td>${fmt(u.updatedAt)}</td>
+      <td><div class="actions">
+        ${u.active
+          ? `<button class="btn-deact" onclick="deactivate('${u.phone}')">إيقاف</button>`
+          : `<button class="btn-act"   onclick="activate('${u.phone}')">تفعيل</button>`}
+      </div></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  list.innerHTML = html;
+}
+
+async function addUser(){
+  const inp = document.getElementById('phone');
+  const phone = inp.value.trim();
+  const msg = document.getElementById('add-msg');
+  msg.textContent=''; msg.className='msg';
+  if (!phone){ msg.textContent='أدخل رقم هاتف'; msg.className='msg err'; return; }
+  const btn = document.getElementById('btn-add'); btn.disabled = true;
+  try {
+    const r = await fetch(API + '/add-user', {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body: JSON.stringify({ phone })
+    });
+    const j = await r.json();
+    if (j.ok){ msg.textContent='✓ تمت الإضافة'; msg.className='msg ok'; inp.value=''; await load(); }
+    else { msg.textContent='✗ ' + (j.error||'فشل'); msg.className='msg err'; }
+  } catch(e){
+    msg.textContent='✗ خطأ في الاتصال'; msg.className='msg err';
+  }
+  btn.disabled = false;
+  setTimeout(()=>{ msg.textContent=''; }, 3000);
+}
+
+async function activate(phone){
+  await fetch(API + '/add-user', {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({ phone })
+  });
+  load();
+}
+
+async function deactivate(phone){
+  if (!confirm('تعطيل هذا الرقم؟')) return;
+  await fetch(API + '/deactivate-user', {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({ phone })
+  });
+  load();
+}
+
+load();
+setInterval(load, 30000); // refresh every 30s
+</script>
+</body>
+</html>
